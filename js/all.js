@@ -1,6 +1,6 @@
 /* ========= 你只要改這兩個 ========= */
-const GOOGLE_CLIENT_ID = '';
-const SPREADSHEET_ID = '';
+const GOOGLE_CLIENT_ID = '208816868977-e6m5vmp5fv09kvsfuk0hqeeh1f4lk6tl.apps.googleusercontent.com';
+const SPREADSHEET_ID = '1Az6GECBXagcq1hQjguXfGwF00JCXirJrwEcRU8ivtC0';
 /* =================================== */
 
 const SHEET_RECORDS = '記帳紀錄';
