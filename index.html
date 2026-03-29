@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>記帳工具</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>記帳工具</h1>
+        <p>Google 試算表串接版</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnAuth" class="btn btn-primary">登入 Google</button>
+        <button id="btnSignOut" class="btn btn-ghost" disabled>登出</button>
+      </div>
+    </header>
+
+    <section class="notice" id="notice">
+      請先填入 <code>js/all.js</code> 的 <code>GOOGLE_CLIENT_ID</code> 與 <code>SPREADSHEET_ID</code>。
+    </section>
+
+    <main class="grid">
+      <section class="card form-card">
+        <div class="card-head">
+          <h2 id="formTitle">新增記帳</h2>
+          <div class="card-head-actions">
+            <button id="btnManageFields" class="btn btn-secondary" disabled>欄位管理</button>
+          </div>
+        </div>
+
+        <form id="recordForm" class="form">
+          <input type="hidden" id="editingRow" value="" />
+          <input type="hidden" id="editingId" value="" />
+
+          <div class="form-row">
+            <label>
+              日期
+              <input type="date" id="date" required />
+            </label>
+            <label>
+              類型
+              <select id="type" required>
+                <option value="收入">收入</option>
+                <option value="支出">支出</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label>
+              分類
+              <div class="field-with-button">
+                <select id="category" required></select>
+                <button type="button" id="btnAddCategory" class="mini-btn">新增</button>
+              </div>
+            </label>
+            <label>
+              付款方式
+              <div class="field-with-button">
+                <select id="payment" required></select>
+                <button type="button" id="btnAddPayment" class="mini-btn">新增</button>
+              </div>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label>
+              金額
+              <input type="number" id="amount" min="0" step="1" required placeholder="輸入金額" />
+            </label>
+            <label>
+              說明
+              <input type="text" id="description" maxlength="100" required placeholder="例如：1 月份薪資收入" />
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="btnSave" class="btn btn-primary">新增</button>
+            <button type="button" id="btnCancelEdit" class="btn btn-ghost" hidden>取消修改</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card summary-card">
+        <div class="card-head">
+          <h2>月報表</h2>
+          <div class="month-filter">
+            <label>
+              月份
+              <input type="month" id="monthFilter" />
+            </label>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span>收入</span>
+            <strong id="incomeTotal">NT$0</strong>
+          </div>
+          <div class="stat-box">
+            <span>支出</span>
+            <strong id="expenseTotal">NT$0</strong>
+          </div>
+          <div class="stat-box">
+            <span>結餘</span>
+            <strong id="netTotal">NT$0</strong>
+          </div>
+          <div class="stat-box">
+            <span>筆數</span>
+            <strong id="recordCount">0</strong>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3>每日收支</h3>
+            <canvas id="dailyChart" height="260"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>支出分類</h3>
+            <canvas id="categoryChart" height="260"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="card table-card">
+        <div class="card-head">
+          <h2>記帳紀錄</h2>
+          <div id="syncState" class="sync-state">尚未登入</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>類型</th>
+                <th>分類</th>
+                <th>金額</th>
+                <th>說明</th>
+                <th>付款方式</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="fieldModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3>欄位管理</h3>
+        <button id="btnCloseFieldModal" class="btn btn-ghost">關閉</button>
+      </div>
+      <div class="modal-grid">
+        <section class="modal-section">
+          <div class="section-head">
+            <h4>Category</h4>
+            <button id="btnAddCategoryFromModal" class="mini-btn">新增</button>
+          </div>
+          <div id="categoryList" class="option-list"></div>
+        </section>
+        <section class="modal-section">
+          <div class="section-head">
+            <h4>Payment</h4>
+            <button id="btnAddPaymentFromModal" class="mini-btn">新增</button>
+          </div>
+          <div id="paymentList" class="option-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/all.js"></script>
+</body>
+</html>
